@@ -1,0 +1,401 @@
+{
+  "parameters": {
+    "epsilon": 0.25,
+    "delta": 0.5,
+    "theta": 1.0
+  },
+  "solver": {
+    "method": "RK45",
+    "relative_tolerance": 1e-08,
+    "absolute_tolerance": 1e-10,
+    "evaluation_step": 0.02,
+    "maximum_step": 0.05
+  },
+  "experiments": {
+    "cycle_three": {
+      "number_of_nodes": 3,
+      "directed_edges": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initial_states": {
+        "common": [
+          0.15,
+          0.05,
+          0.02
+        ]
+      },
+      "simulation_end_time": 100.0,
+      "transient_end_time": 35.0
+    },
+    "target_free_clique": {
+      "number_of_nodes": 3,
+      "directed_edges": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initial_states": {
+        "clique_12": [
+          0.5,
+          0.02,
+          0.02
+        ],
+        "clique_23": [
+          0.02,
+          0.5,
+          0.02
+        ]
+      },
+      "simulation_end_time": 150.0,
+      "transient_end_time": 20.0
+    },
+    "network_A": {
+      "number_of_nodes": 5,
+      "directed_edges": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "initial_states": {
+        "node_1": [
+          0.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "simulation_end_time": 100.0,
+      "transient_end_time": 40.0
+    },
+    "network_B": {
+      "number_of_nodes": 5,
+      "directed_edges": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "initial_states": {
+        "node_1": [
+          0.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "node_2": [
+          0.0,
+          0.5,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "simulation_end_time": 100.0,
+      "transient_end_time": 40.0
+    },
+    "network_C": {
+      "number_of_nodes": 5,
+      "directed_edges": [
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          3
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "initial_states": {
+        "node_1": [
+          0.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "node_2": [
+          0.0,
+          0.5,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "node_4": [
+          0.0,
+          0.0,
+          0.0,
+          0.5,
+          0.0
+        ]
+      },
+      "simulation_end_time": 50.0,
+      "transient_end_time": 20.0
+    },
+    "network_D": {
+      "number_of_nodes": 5,
+      "directed_edges": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          2,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "initial_states": {
+        "attractor_1": [
+          0.5,
+          0.01,
+          0.02,
+          0.015,
+          0.01
+        ],
+        "attractor_2": [
+          0.01,
+          0.5,
+          0.015,
+          0.02,
+          0.01
+        ],
+        "attractor_3": [
+          0.02,
+          0.015,
+          0.5,
+          0.01,
+          0.01
+        ],
+        "attractor_4": [
+          0.015,
+          0.02,
+          0.01,
+          0.5,
+          0.01
+        ]
+      },
+      "simulation_end_time": 300.0,
+      "transient_end_time": 100.0
+    },
+    "single_edge_original": {
+      "number_of_nodes": 3,
+      "directed_edges": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ]
+      ],
+      "initial_states": {
+        "common": [
+          0.15,
+          0.05,
+          0.02
+        ],
+        "balanced": [
+          0.21,
+          0.2,
+          0.19
+        ],
+        "node_1": [
+          0.5,
+          0.02,
+          0.02
+        ],
+        "node_3": [
+          0.02,
+          0.02,
+          0.5
+        ]
+      },
+      "simulation_end_time": 100.0,
+      "transient_end_time": 50.0
+    },
+    "single_edge_modified": {
+      "number_of_nodes": 3,
+      "directed_edges": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "initial_states": {
+        "common": [
+          0.15,
+          0.05,
+          0.02
+        ],
+        "balanced": [
+          0.21,
+          0.2,
+          0.19
+        ],
+        "node_1": [
+          0.5,
+          0.02,
+          0.02
+        ],
+        "node_3": [
+          0.02,
+          0.02,
+          0.5
+        ]
+      },
+      "simulation_end_time": 100.0,
+      "transient_end_time": 50.0
+    }
+  }
+}

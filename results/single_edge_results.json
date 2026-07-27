@@ -1,0 +1,78 @@
+{
+  "question": "Puede una unica arista cambiar cualitativamente el atractor de una CTLN?",
+  "added_edge": [
+    2,
+    1
+  ],
+  "theoretical_fixed_point": [
+    0.5714285714285714,
+    0.5714285714285714,
+    0.0
+  ],
+  "support_eigenvalues": [
+    -1.7500000000000002,
+    -0.2500000000000001
+  ],
+  "full_local_eigenvalues": [
+    -1.7500000000000002,
+    -0.2500000000000001,
+    -1.0
+  ],
+  "original_network_classifications": {
+    "common": "dinamica_no_estacionaria",
+    "balanced": "dinamica_no_estacionaria",
+    "node_1": "dinamica_no_estacionaria",
+    "node_3": "dinamica_no_estacionaria"
+  },
+  "modified_network_classifications": {
+    "common": "punto_fijo",
+    "balanced": "punto_fijo",
+    "node_1": "punto_fijo",
+    "node_3": "punto_fijo"
+  },
+  "modified_network_final_states": {
+    "common": [
+      0.5714285714314201,
+      0.5714285714257227,
+      1.4617827423315734e-44
+    ],
+    "balanced": [
+      0.5714285714319562,
+      0.5714285714251865,
+      2.2023663281900684e-44
+    ],
+    "node_1": [
+      0.5714285714322486,
+      0.5714285714248942,
+      1.9178190474495347e-45
+    ],
+    "node_3": [
+      0.5714285714401729,
+      0.5714285714169699,
+      1.4206871699429092e-43
+    ]
+  },
+  "modified_network_absolute_errors": {
+    "common": [
+      2.848721258885689e-12,
+      2.848721258885689e-12,
+      1.4617827423315734e-44
+    ],
+    "balanced": [
+      3.3848479574771773e-12,
+      3.3848479574771773e-12,
+      2.2023663281900684e-44
+    ],
+    "node_1": [
+      3.677169679860981e-12,
+      3.677169679860981e-12,
+      1.9178190474495347e-45
+    ],
+    "node_3": [
+      1.1601497540425498e-11,
+      1.1601497540425498e-11,
+      1.4206871699429092e-43
+    ]
+  },
+  "stationarity_tolerance": 1e-05
+}
