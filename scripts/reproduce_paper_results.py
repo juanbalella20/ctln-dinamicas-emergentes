@@ -1,4 +1,4 @@
-"""Reproduce los resultados del paper seleccionados para la monografia."""
+
 from __future__ import annotations
 
 import json

@@ -1,4 +1,4 @@
-"""Regenera todos los resultados numéricos y las diez figuras de la monografía."""
+
 from __future__ import annotations
 
 import json
