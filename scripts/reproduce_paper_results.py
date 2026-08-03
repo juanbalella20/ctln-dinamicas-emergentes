@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 from pathlib import Path
 
@@ -39,6 +40,18 @@ PAPER_EXPERIMENT_NAMES = ("network_A", "network_B", "network_C", "network_D")
 PEAK_MINIMUM_HEIGHT = 0.25
 PEAK_MINIMUM_SEPARATION_TIME = 2.0
 NUMBER_OF_REPORTED_PEAKS = 15
+
+# Reproducciones disponibles, en el orden en que se explican en el oral.
+# Cada clave corre solo esa figura (o grupo de figuras) via --figure.
+FIGURE_CHOICES = (
+    "matrix",     # 01_grafo_a_matriz.png
+    "cycle",      # 02_ciclo_tres_nodos.png
+    "clique",     # 03_clique_target_free.png
+    "graphs",     # 04_grafos_mismo_grado.png
+    "periodic",   # 05_ciclos_redes_A_B.png
+    "network_c",  # 06_tres_puntos_fijos_red_C.png
+    "network_d",  # 07 y 08 (atractores complejos red D)
+)
 
 
 def _plot_graph_to_matrix(configuration) -> None:
@@ -168,6 +181,20 @@ def _plot_three_node_cycle(configuration):
     phase_axis.set_ylabel("$x_2$")
     phase_axis.set_zlabel("$x_3$")
     phase_axis.set_title("Trayectoria asintótica")
+
+    initial_state = experiment.initial_states["common"]
+    figure.text(
+        0.995,
+        0.02,
+        "x(0) = ("
+        + ", ".join(f"{value:.2f}" for value in initial_state)
+        + ")",
+        ha="right",
+        va="bottom",
+        fontsize=8,
+        color="gray",
+    )
+
     save_figure(figure, FIGURES_DIRECTORY / "02_ciclo_tres_nodos.png")
     return result
 
@@ -300,14 +327,24 @@ def _plot_degree_matched_graphs(configuration) -> None:
     save_figure(figure, FIGURES_DIRECTORY / "04_grafos_mismo_grado.png")
 
 
-def _plot_periodic_networks(results) -> None:
+def _plot_periodic_networks(configuration, results) -> None:
     figure, axes = plt.subplots(3, 1, figsize=(10, 8.2), sharex=False)
+    initial_states = {
+        **{
+            f"A_{k}": v
+            for k, v in configuration.experiments["network_A"].initial_states.items()
+        },
+        **{
+            f"B_{k}": v
+            for k, v in configuration.experiments["network_B"].initial_states.items()
+        },
+    }
     panels = (
-        (results["A"][0], "Red A: un ciclo límite", (40.0, 100.0)),
-        (results["B"][0], "Red B: ciclo límite 1", (40.0, 100.0)),
-        (results["B"][1], "Red B: ciclo límite 2", (40.0, 100.0)),
+        (results["A"][0], "Red A: un ciclo límite", (40.0, 100.0), initial_states["A_node_1"]),
+        (results["B"][0], "Red B: ciclo límite 1", (40.0, 100.0), initial_states["B_node_1"]),
+        (results["B"][1], "Red B: ciclo límite 2", (40.0, 100.0), initial_states["B_node_2"]),
     )
-    for axis, (result, title, display_window) in zip(axes, panels, strict=True):
+    for axis, (result, title, display_window, initial_state) in zip(axes, panels, strict=True):
         display_mask = (
             (result.times >= display_window[0])
             & (result.times <= display_window[1])
@@ -330,8 +367,21 @@ def _plot_periodic_networks(results) -> None:
         axis.set_ylabel("actividad")
         axis.set_title(title, fontsize=10)
         axis.grid(alpha=0.2)
+        axis.text(
+            1.01,
+            0.5,
+            "x(0) = ("
+            + ", ".join(f"{value:.2f}" for value in initial_state)
+            + ")",
+            transform=axis.transAxes,
+            ha="left",
+            va="center",
+            fontsize=7,
+            color="gray",
+        )
     axes[-1].set_xlabel("tiempo")
     axes[0].legend(fontsize=8, ncol=6, loc="upper right")
+    figure.subplots_adjust(right=0.82)
     save_figure(figure, FIGURES_DIRECTORY / "05_ciclos_redes_A_B.png")
 
 
@@ -432,60 +482,102 @@ def _degree_profiles(configuration) -> dict[str, list[tuple[int, int]]]:
     return profiles
 
 
-def run() -> dict:
-    """Genera las ocho figuras del paper y guarda resultados numericos."""
+def run(only: str | None = None) -> dict:
+    """Genera las figuras del paper y guarda resultados numericos.
+
+    Si `only` es None (default), reproduce las ocho figuras completas, igual
+    que antes. Si se pasa uno de FIGURE_CHOICES, corre unicamente esa parte
+    y el JSON de resultados solo incluye las claves calculadas por ella.
+    """
+    if only is not None and only not in FIGURE_CHOICES:
+        raise ValueError(f"only debe ser uno de {FIGURE_CHOICES}, recibido: {only!r}")
+
     configuration = load_project_configuration(CONFIGURATION_PATH)
     FIGURES_DIRECTORY.mkdir(parents=True, exist_ok=True)
     RESULTS_DIRECTORY.mkdir(parents=True, exist_ok=True)
 
-    _plot_graph_to_matrix(configuration)
-    cycle_result = _plot_three_node_cycle(configuration)
-    clique_result, clique_theoretical = _plot_target_free_clique(configuration)
-    _plot_degree_matched_graphs(configuration)
-    degree_matched_results = _simulate_degree_matched_networks(configuration)
-    _plot_periodic_networks(degree_matched_results)
-    _plot_network_c(degree_matched_results)
-    _plot_network_d(degree_matched_results)
-
-    peak_order = extract_peak_order(
-        cycle_result,
-        minimum_peak_height=PEAK_MINIMUM_HEIGHT,
-        minimum_peak_separation_time=PEAK_MINIMUM_SEPARATION_TIME,
-        maximum_number_of_peaks=NUMBER_OF_REPORTED_PEAKS,
-    )
-    estimated_period = estimate_cycle_period(
-        cycle_result,
-        node_number=1,
-        minimum_peak_height=PEAK_MINIMUM_HEIGHT,
-        minimum_peak_separation_time=PEAK_MINIMUM_SEPARATION_TIME,
-    )
-    results = {
+    results: dict = {
         "standard_parameters": {
             "epsilon": configuration.parameters.epsilon,
             "delta": configuration.parameters.delta,
             "theta": configuration.parameters.theta,
             "legal_range": configuration.parameters.is_in_legal_range(),
         },
-        "cycle_three_peak_order": peak_order,
-        "cycle_three_estimated_period": estimated_period,
-        "target_free_clique": {
+    }
+
+    def wants(name: str) -> bool:
+        return only is None or only == name
+
+    if wants("matrix"):
+        _plot_graph_to_matrix(configuration)
+
+    if wants("cycle"):
+        cycle_result = _plot_three_node_cycle(configuration)
+        results["cycle_three_peak_order"] = extract_peak_order(
+            cycle_result,
+            minimum_peak_height=PEAK_MINIMUM_HEIGHT,
+            minimum_peak_separation_time=PEAK_MINIMUM_SEPARATION_TIME,
+            maximum_number_of_peaks=NUMBER_OF_REPORTED_PEAKS,
+        )
+        results["cycle_three_estimated_period"] = estimate_cycle_period(
+            cycle_result,
+            node_number=1,
+            minimum_peak_height=PEAK_MINIMUM_HEIGHT,
+            minimum_peak_separation_time=PEAK_MINIMUM_SEPARATION_TIME,
+        )
+
+    if wants("clique"):
+        clique_result, clique_theoretical = _plot_target_free_clique(configuration)
+        results["target_free_clique"] = {
             "theoretical": clique_theoretical.tolist(),
             "simulated": clique_result.activities[:, -1].tolist(),
             "absolute_error": absolute_final_error(
                 clique_result,
                 clique_theoretical,
             ).tolist(),
-        },
-        "network_C_final_states": [
-            result.activities[:, -1].tolist()
-            for result in degree_matched_results["C"]
-        ],
-        "degree_profiles": _degree_profiles(configuration),
-    }
-    output_path = RESULTS_DIRECTORY / "paper_results.json"
+        }
+
+    if wants("graphs"):
+        _plot_degree_matched_graphs(configuration)
+        results["degree_profiles"] = _degree_profiles(configuration)
+
+    needs_degree_matched = only is None or only in ("periodic", "network_c", "network_d")
+    if needs_degree_matched:
+        degree_matched_results = _simulate_degree_matched_networks(configuration)
+
+        if wants("periodic"):
+            _plot_periodic_networks(configuration, degree_matched_results)
+
+        if wants("network_c"):
+            _plot_network_c(degree_matched_results)
+            results["network_C_final_states"] = [
+                result.activities[:, -1].tolist()
+                for result in degree_matched_results["C"]
+            ]
+
+        if wants("network_d"):
+            _plot_network_d(degree_matched_results)
+
+    output_name = "paper_results.json" if only is None else f"paper_results_{only}.json"
+    output_path = RESULTS_DIRECTORY / output_name
     output_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
     return results
 
 
+def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__ or "")
+    parser.add_argument(
+        "--figure",
+        choices=FIGURE_CHOICES,
+        default=None,
+        help=(
+            "Corre solo esta reproduccion en vez de las ocho figuras completas. "
+            f"Opciones: {', '.join(FIGURE_CHOICES)}."
+        ),
+    )
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    print(json.dumps(run(), indent=2))
+    arguments = _parse_args()
+    print(json.dumps(run(only=arguments.figure), indent=2))
